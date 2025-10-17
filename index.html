@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assemblea General - Penya L'Arjup</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Estils Generals */
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #1a1a1a;
+            color: #000;
+            overflow: hidden; /* Evita el desplaçament */
+        }
+
+        /* Barra de progrés superior */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 5px;
+            background-color: #c00000;
+            width: 0%;
+            z-index: 999;
+            transition: width 0.4s ease-out;
+        }
+
+        /* Contenidor de la Presentació */
+        .slideshow-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Estil de cada Diapositiva */
+        .slide {
+            display: none; /* Amagades per defecte */
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 5%;
+            box-sizing: border-box;
+            opacity: 0;
+            transition: opacity 0.6s ease-in-out;
+        }
+
+        .slide.active {
+            display: flex;
+            opacity: 1;
+        }
+        
+        /* Animacions del contingut */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .slide.active .slide-content > * {
+            animation: fadeInUp 0.7s both;
+        }
+
+        .slide.active .slide-content > h1,
+        .slide.active .slide-content > h2,
+        .slide.active .slide-content > h3 {
+            animation-delay: 0.3s;
+        }
+
+        .slide.active .slide-content > p {
+            animation-delay: 0.5s;
+        }
+
+        .slide.active .slide-content > ul {
+            animation-delay: 0.4s;
+        }
+
+        .slide.active .slide-content > ul > li {
+            animation: fadeInUp 0.6s both;
+        }
+        
+        /* Efecte escalonat per a les llistes */
+        .slide.active .slide-content > ul > li:nth-child(1) { animation-delay: 0.5s; }
+        .slide.active .slide-content > ul > li:nth-child(2) { animation-delay: 0.6s; }
+        .slide.active .slide-content > ul > li:nth-child(3) { animation-delay: 0.7s; }
+        .slide.active .slide-content > ul > li:nth-child(4) { animation-delay: 0.8s; }
+        .slide.active .slide-content > ul > li:nth-child(5) { animation-delay: 0.9s; }
+        .slide.active .slide-content > ul > li:nth-child(6) { animation-delay: 1.0s; }
+        .slide.active .slide-content > ul > li:nth-child(7) { animation-delay: 1.1s; }
+        .slide.active .slide-content > ul > li:nth-child(8) { animation-delay: 1.2s; }
+        .slide.active .slide-content > ul > li:nth-child(9) { animation-delay: 1.3s; }
+        .slide.active .slide-content > ul > li:nth-child(10) { animation-delay: 1.4s; }
+        .slide.active .slide-content > ul > li:nth-child(11) { animation-delay: 1.5s; }
+        .slide.active .slide-content > ul > li:nth-child(12) { animation-delay: 1.6s; }
+        .slide.active .slide-content > ul > li:nth-child(13) { animation-delay: 1.7s; }
+        .slide.active .slide-content > ul > li:nth-child(14) { animation-delay: 1.8s; }
+
+
+        /* Esquema de colors */
+        .bg-white { background-image: linear-gradient(to top right, #ffffff, #f1f3f5); }
+        .bg-red { background-color: #c00000; }
+        .bg-black { background-color: #111111; }
+
+        .text-white { color: #ffffff; }
+        .text-red { color: #c00000; }
+        .text-black { color: #111111; }
+        
+        /* Estils de Text */
+        h1 {
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            margin: 0 0 10px 0;
+            font-weight: 800;
+            letter-spacing: -2px;
+        }
+        
+        .bg-red h1, .bg-black h1 {
+            text-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+        }
+
+        h2 {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            display: inline-block;
+            position: relative;
+        }
+
+        h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60%;
+            height: 4px;
+            background-color: #c00000;
+        }
+
+        h3 {
+            font-size: clamp(1.2rem, 3vw, 1.8rem);
+            font-weight: 300;
+            margin: 0;
+        }
+
+        p, ul {
+            font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+            line-height: 1.6;
+        }
+        
+        ul {
+            list-style: none;
+            padding: 0;
+            text-align: left;
+            display: inline-block;
+            margin-top: 20px;
+        }
+
+        li {
+            margin-bottom: 15px;
+            padding-left: 1.5em;
+        }
+
+        li::before {
+            content: "›";
+            color: #c00000;
+            font-weight: bold;
+            display: inline-block; 
+            width: 1em;
+            margin-left: -1.5em;
+        }
+        
+        strong {
+            font-weight: 700;
+        }
+
+        #llista-actes {
+            columns: 2;
+            gap: 40px;
+            /* Font una mica més petita per asegurar que capiga a la pantalla */
+            font-size: clamp(1rem, 2.2vw, 1.4rem);
+        }
+
+        /* Botons de Navegació */
+        .nav-button {
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(4px);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            font-size: 24px;
+            cursor: pointer;
+            z-index: 100;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.3s, transform 0.3s;
+        }
+        .nav-button:hover {
+            background-color: rgba(192, 0, 0, 0.8);
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .prev { left: 20px; }
+        .next { right: 20px; }
+        
+        /* Elements del peu de pàgina i logo */
+        .footer {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            color: #a0a0a0;
+            font-size: 14px;
+            z-index: 100;
+        }
+        
+        .slide-logo {
+            position: fixed;
+            top: 25px;
+            right: 30px;
+            height: 60px;
+            width: auto;
+            z-index: 200;
+            filter: drop-shadow(0 2px 3px rgba(0,0,0,0.3));
+        }
+
+        .slide-counter {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: rgba(0, 0, 0, 0.5);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body>
+    <div class="progress-bar" id="progressBar"></div>
+    <!-- El logo es mostrarà si existeix un arxiu "logo.png" a la mateixa carpeta -->
+    <img src="logo.png" alt="Logo Penya L'Arjup" class="slide-logo" onerror="this.style.display='none'">
+
+    <div class="slideshow-container">
+
+        <!-- Diapositiva 1: Títol -->
+        <div class="slide bg-red text-white active">
+            <div class="slide-content">
+                <h3>Penya L'Arjup</h3>
+                <h1>ASSEMBLEA GENERAL</h1>
+            </div>
+        </div>
+
+        <!-- Diapositiva 2: Ordre del Dia -->
+        <div class="slide bg-white">
+            <div class="slide-content">
+                <h2 class="text-black">Ordre del Dia</h2>
+                <ul class="text-black">
+                    <li>Ingressos i Despeses</li>
+                    <li>Actes Durant Tot l'Any</li>
+                    <li>Formació Directiva 2025/26</li>
+                    <li>Constitució Directiva Veterana</li>
+                    <li>Repartició de Loteria</li>
+                    <li>Precs i Preguntes</li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- Diapositiva 3: Després de l'assemblea -->
+        <div class="slide bg-white">
+            <div class="slide-content">
+                <h2 class="text-black">I després de l'assemblea...</h2>
+                <ul class="text-black">
+                    <li>Sopar</li>
+                    <li>Caddie</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Diapositiva 4: Ingressos i Despeses -->
+        <div class="slide bg-white">
+            <div class="slide-content">
+                <h2 class="text-black">Ingressos i Despeses</h2>
+                <p class="text-black" style="text-align: left;">
+                    <strong>Total Ingressos</strong><br>
+                    <strong>Total Despeses</strong><br>
+                    <strong class="text-red">Balanç Final</strong>
+                </p>
+            </div>
+        </div>
+
+        <!-- Diapositiva 5: Títol Actes -->
+        <div class="slide bg-red text-white">
+            <div class="slide-content">
+                <h1>Actes Durant Tot l'Any</h1>
+                <h3>La qüestió és no parar!</h3>
+            </div>
+        </div>
+
+        <!-- Diapositiva 6: Llista d'Actes -->
+        <div class="slide bg-white">
+            <div class="slide-content">
+                 <ul id="llista-actes" class="text-black">
+                    <li>Assemblea</li>
+                    <li>Caminata Solidària</li>
+                    <li>Autos Lokos</li>
+                    <li>Sopar de Nadal</li>
+                    <li>Volta a Peu</li>
+                    <li>Sant Antoni Sitral</li>
+                    <li>Pergamí Dama</li>
+                    <li>Sopar Dama</li>
+                    <li>Ruta Germanor Falles</li>
+                    <li>Presentació Repres</li>
+                    <li>Paelles Penya</li>
+                    <li>Paelles Coordi</li>
+                    <li>Sant Gregori</li>
+                    <li>Festes</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Diapositiva 7: Formació Directiva -->
+        <div class="slide bg-red text-white">
+            <div class="slide-content">
+                <h1>Formació Directiva 2025/26</h1>
+            </div>
+        </div>
+
+        <!-- Diapositiva 8: Introducció Agraïments -->
+        <div class="slide bg-red text-white">
+            <div class="slide-content">
+                <h1>Però abans...</h1>
+            </div>
+        </div>
+
+        <!-- Diapositiva 9: Agraïment Directiva Sortint -->
+        <div class="slide bg-red text-white">
+            <div class="slide-content">
+                <h1 style="font-size: clamp(2rem, 5vw, 3.5rem);">Moltes gràcies a la gent que ha estat fins avui a la directiva</h1>
+            </div>
+        </div>
+
+        <!-- Diapositiva 10: Agraïment President -->
+        <div class="slide bg-red text-white">
+            <div class="slide-content">
+                <h1 style="font-size: clamp(2rem, 5vw, 3rem);">I en especial al nostre president</h1>
+                <h1 style="font-size: clamp(2.5rem, 6vw, 4rem); animation-delay: 0.5s; margin-top: 1rem;">Alan Pau Moreno</h1>
+            </div>
+        </div>
+
+        <!-- Diapositiva 11: Reconeixement President -->
+        <div class="slide bg-red text-white">
+            <div class="slide-content">
+                 <h1 style="font-size: clamp(2rem, 5vw, 3.5rem);">Que sense ell, açò no haguera funcionat</h1>
+            </div>
+        </div>
+
+        <!-- Diapositiva 12: Benvinguda -->
+        <div class="slide bg-red text-white">
+            <div class="slide-content">
+                <h1 style="font-size: clamp(2rem, 5vw, 3.5rem);">Aixina que benvinguts als nous integrants de la directiva 25/26!</h1>
+            </div>
+        </div>
+        
+        <!-- Diapositiva 13: Directiva Veterana -->
+        <div class="slide bg-white">
+            <div class="slide-content">
+                <h2 class="text-black">Constitució Directiva Veterana</h2>
+            </div>
+        </div>
+
+        <!-- Diapositiva 14: Loteria -->
+        <div class="slide bg-white">
+            <div class="slide-content">
+                <h2 class="text-black">Repartició de Loteria</h2>
+                <h3 class="text-black" style="font-weight: 400; animation-delay: 0.5s;">Este any ens toca sí o sí!</h3>
+            </div>
+        </div>
+
+        <!-- Diapositiva 15: Precs i Preguntes -->
+        <div class="slide bg-red text-white">
+            <div class="slide-content">
+                <h1>Precs i Preguntes</h1>
+                <p>Obrim el torn de paraula per a tots els assistents</p>
+            </div>
+        </div>
+
+        <!-- Diapositiva 16: Tancament -->
+        <div class="slide bg-black text-white">
+            <div class="slide-content">
+                <h1 class="text-red">Gràcies</h1>
+                <h3>per la vostra assistència i participació</h3>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Controls de Navegació i Peu de Pàgina -->
+    <button class="nav-button prev" onclick="changeSlide(-1)">&#10094;</button>
+    <button class="nav-button next" onclick="changeSlide(1)">&#10095;</button>
+    <div class="footer">Assemblea General 17 d'octubre de 2025</div>
+    <div class="slide-counter" id="counter"></div>
+
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll(".slide");
+        const counterElement = document.getElementById("counter");
+        const progressBar = document.getElementById("progressBar");
+
+        function showSlide(index) {
+            if (index >= slides.length) {
+                currentSlide = 0;
+            } else if (index < 0) {
+                currentSlide = slides.length - 1;
+            } else {
+                currentSlide = index;
+            }
+
+            slides.forEach(slide => {
+                slide.classList.remove("active");
+            });
+
+            slides[currentSlide].classList.add("active");
+            
+            // Actualitzar comptador i barra de progrés
+            counterElement.textContent = `${currentSlide + 1} / ${slides.length}`;
+            const progress = ((currentSlide + 1) / slides.length) * 100;
+            progressBar.style.width = `${progress}%`;
+        }
+
+        function changeSlide(n) {
+            showSlide(currentSlide + n);
+        }
+
+        document.addEventListener("keydown", function(event) {
+            if (event.key === "ArrowRight") {
+                changeSlide(1);
+            } else if (event.key === "ArrowLeft") {
+                changeSlide(-1);
+            }
+        });
+
+        showSlide(currentSlide);
+    </script>
+
+</body>
+</html>
+
